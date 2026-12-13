@@ -1,0 +1,331 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f4f9fc;
+    color: #0f172a;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .dark body {
+    background-color: #030d12;
+    color: #ecfeff;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Precision Medical Aurora + Architectural Coordinate Backdrop */
+.careplus-mesh-canvas {
+  background-color: #f4f9fc;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.13) 0%, transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.11) 0%, transparent 38%),
+    radial-gradient(circle at 80% 82%, rgba(16, 185, 129, 0.08) 0%, transparent 42%),
+    linear-gradient(to right, rgba(14, 116, 144, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 116, 144, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, auto, 48px 48px, 48px 48px;
+  background-attachment: scroll;
+}
+
+.dark .careplus-mesh-canvas {
+  background-color: #030d12;
+  background-image:
+    radial-gradient(circle at 14% 10%, rgba(0, 210, 184, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 86% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 76% 85%, rgba(13, 148, 136, 0.14) 0%, transparent 44%),
+    linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, auto, 48px 48px, 48px 48px;
+  background-attachment: scroll;
+}
+
+@media (min-width: 1024px) {
+  .careplus-mesh-canvas,
+  .dark .careplus-mesh-canvas {
+    background-attachment: fixed;
+  }
+}
+
+/* Single-Layer Frosted Glass Panel (10px GPU-safe blur, hairline specular edge) */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(203, 213, 225, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 10px 28px -12px rgba(15, 23, 42, 0.08);
+}
+
+.dark .glass-panel {
+  background: rgba(7, 25, 34, 0.74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 40px -14px rgba(0, 0, 0, 0.62);
+}
+
+.glass-panel-warm {
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(236, 254, 255, 0.82) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 14px 32px -12px rgba(2, 132, 199, 0.12);
+}
+
+.dark .glass-panel-warm {
+  background: linear-gradient(
+    150deg,
+    rgba(10, 34, 46, 0.82) 0%,
+    rgba(7, 24, 38, 0.72) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(34, 211, 238, 0.14),
+    0 18px 42px -14px rgba(0, 0, 0, 0.65);
+}
+
+/* Solid High-Contrast Mode */
+.high-contrast-mode .glass-panel,
+.high-contrast-mode .glass-panel-warm {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: #94a3b8;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+.dark.high-contrast-mode .glass-panel,
+.dark.high-contrast-mode .glass-panel-warm,
+.dark .high-contrast-mode .glass-panel,
+.dark .high-contrast-mode .glass-panel-warm {
+  background: #081820;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: #22d3ee;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+/* Surgical Cyan-to-Cobalt Executive Primary CTA */
+.glossy-orange-btn,
+.luminous-cta-btn {
+  background: linear-gradient(135deg, #0891b2 0%, #0284c7 52%, #2563eb 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 20px -6px rgba(2, 132, 199, 0.48);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease, box-shadow 150ms ease;
+}
+
+.glossy-orange-btn:hover:not(:disabled),
+.luminous-cta-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 12px 24px -6px rgba(2, 132, 199, 0.56);
+}
+
+.glossy-orange-btn:active:not(:disabled),
+.luminous-cta-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.glossy-orange-btn:disabled,
+.luminous-cta-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+/* Signature Clinical ECG, Cross & Data-Flow Keyframes */
+@keyframes ecgSweep {
+  0% {
+    stroke-dashoffset: 240;
+    opacity: 0.55;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -240;
+    opacity: 0.55;
+  }
+}
+
+@keyframes crossMorph {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.07) rotate(90deg);
+    opacity: 1;
+  }
+}
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.careplus-ecg-path {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: ecgSweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.careplus-cross-morph {
+  transform-origin: center;
+  animation: crossMorph 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.careplus-flow-line {
+  stroke-dasharray: 8 8;
+  animation: flowDash 1.8s linear infinite;
+}
+
+@keyframes auraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0) scale(1.05);
+    opacity: 0.96;
+  }
+}
+
+@keyframes spectrumSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.careplus-aura-orb {
+  animation: auraDrift 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.careplus-spectrum-sweep {
+  animation: spectrumSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+/* Multi-Glowing Flagship Stage (Noise / Consumer-Tech Launch Contrast) */
+.flagship-stage-shell {
+  position: relative;
+  background: linear-gradient(145deg, #04131b 0%, #071b2e 48%, #04121d 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(6, 182, 212, 0.12),
+    0 24px 60px -18px rgba(2, 132, 199, 0.34),
+    0 0 48px -18px rgba(16, 185, 129, 0.22);
+}
+
+.dark .flagship-stage-shell {
+  border-color: rgba(34, 211, 238, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(34, 211, 238, 0.18),
+    0 28px 64px -18px rgba(2, 132, 199, 0.45),
+    0 0 56px -16px rgba(99, 102, 241, 0.28);
+}
+
+/* Multi-Glow Interactive Card Surface */
+.multi-glow-card {
+  position: relative;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 220ms ease;
+}
+
+.multi-glow-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(6, 182, 212, 0.55);
+  box-shadow:
+    0 16px 36px -14px rgba(2, 132, 199, 0.24),
+    0 0 28px -10px rgba(16, 185, 129, 0.2),
+    0 0 22px -12px rgba(99, 102, 241, 0.22);
+}
+
+.dark .multi-glow-card:hover {
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow:
+    0 18px 42px -14px rgba(6, 182, 212, 0.32),
+    0 0 32px -10px rgba(16, 185, 129, 0.24),
+    0 0 28px -10px rgba(99, 102, 241, 0.28);
+}
+
+.multi-glow-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(6, 182, 212, 0.55) 24%,
+    rgba(37, 99, 235, 0.65) 52%,
+    rgba(16, 185, 129, 0.55) 78%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .careplus-ecg-path,
+  .careplus-cross-morph,
+  .careplus-flow-line,
+  .careplus-aura-orb,
+  .careplus-spectrum-sweep {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+

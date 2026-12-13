@@ -1,0 +1,6 @@
+{
+  "name": "MedPulse Health — Hospital & Appointment Management",
+  "description": "Automated Doctor Appointment & Hospital Management System with RBAC, real-time waitlist auto-promotion, AI symptom triage, ML no-show prediction, and digital prescription signature extraction.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

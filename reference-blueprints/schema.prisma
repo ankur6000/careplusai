@@ -1,0 +1,373 @@
+// Updated Reference Prisma Schema Blueprint (Companion to live Drizzle ORM schema in src/db/schema.ts)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+}
+
+enum AuthProvider {
+  MANUAL
+  GOOGLE
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  WAITLISTED
+  COMPLETED
+  CANCELLED
+  FLAGGED_FOR_ADMIN
+}
+
+enum PriorityLevel {
+  STANDARD
+  EMERGENCY
+}
+
+model User {
+  id            Int          @id @default(autoincrement())
+  uid           String       @unique
+  email         String       @unique
+  fullName      String       @map("full_name")
+  passwordHash  String?      @map("password_hash")
+  authProvider  AuthProvider @default(GOOGLE) @map("auth_provider")
+  role          Role         @default(PATIENT)
+  status        String       @default("ACTIVE")
+  allergies     String       @default("None recorded")
+  licenseNumber String?      @map("license_number")
+  pastNoShows   Int          @default(0) @map("past_no_shows")
+  pastBookings  Int          @default(0) @map("past_bookings")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Doctor {
+  id                 Int           @id @default(autoincrement())
+  userUid            String?       @map("user_uid")
+  fullName           String        @map("full_name")
+  specialty          String
+  qualifications     String
+  experienceYears    Int           @default(8) @map("experience_years")
+  consultationFee    Int           @default(850) @map("consultation_fee")
+  rating             Float         @default(4.8)
+  sentimentScore     Float         @default(4.7) @map("sentiment_score")
+  aiTopRecommended   Boolean       @default(false) @map("ai_top_recommended")
+  avgConsultMins     Int           @default(18) @map("avg_consult_mins")
+  isUnavailableToday Boolean       @default(false) @map("is_unavailable_today")
+  unavailableReason  String?       @map("unavailable_reason")
+  signaturePng       String?       @map("signature_png")
+  isVerified         Boolean       @default(true) @map("is_verified")
+  status             String        @default("APPROVED")
+  timeSlots          TimeSlot[]
+  appointments       Appointment[]
+  prescriptions      Prescription[]
+  reviews            Review[]
+
+  @@map("doctors")
+}
+
+model TimeSlot {
+  id            Int           @id @default(autoincrement())
+  doctorId      Int           @map("doctor_id")
+  doctor        Doctor        @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  slotDate      String        @map("slot_date")
+  startTime     String        @map("start_time")
+  endTime       String        @map("end_time")
+  totalCapacity Int           @default(4) @map("total_capacity")
+  bookedCount   Int           @default(0) @map("booked_count")
+  discountPct   Int           @default(0) @map("discount_pct")
+  appointments  Appointment[]
+
+  @@map("time_slots")
+}
+
+model Appointment {
+  id                   Int               @id @default(autoincrement())
+  slotId               Int               @map("slot_id")
+  slot                 TimeSlot          @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  doctorId             Int               @map("doctor_id")
+  doctor               Doctor            @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  patientUid           String            @map("patient_uid")
+  patientName          String            @map("patient_name")
+  status               AppointmentStatus @default(CONFIRMED)
+  approvalStatus       String            @default("AUTO_APPROVED") @map("approval_status")
+  riskScore            Float             @default(0.1) @map("risk_score")
+  waitlistPosition     Int?              @map("waitlist_position")
+  priorityLevel        PriorityLevel     @default(STANDARD) @map("priority_level")
+  arrivalWindowMins    Int               @default(0) @map("arrival_window_mins")
+  reroutedFromDoctorId Int?              @map("rerouted_from_doctor_id")
+  bookedAt             DateTime          @default(now()) @map("booked_at")
+  review               Review?
+
+  @@map("appointments")
+}
+
+model RiskAuditLog {
+  id              Int       @id @default(autoincrement())
+  userUid         String    @map("user_uid")
+  actorEmail      String    @map("actor_email")
+  actionType      String    @map("action_type")
+  targetTable     String    @map("target_table")
+  targetId        Int?      @map("target_id")
+  payloadJson     String    @map("payload_json")
+  riskScore       Float     @map("risk_score")
+  riskReasonsJson String    @map("risk_reasons_json")
+  status          String    @default("AUTO_APPROVED")
+  reviewedBy      String?   @map("reviewed_by")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  reviewedAt      DateTime? @map("reviewed_at")
+
+  @@map("risk_audit_logs")
+}
+
+model Review {
+  id             Int         @id @default(autoincrement())
+  appointmentId  Int         @unique @map("appointment_id")
+  appointment    Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  doctorId       Int         @map("doctor_id")
+  doctor         Doctor      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  patientUid     String      @map("patient_uid")
+  patientName    String      @map("patient_name")
+  rating         Int
+  comment        String
+  sentimentLabel String      @default("POSITIVE") @map("sentiment_label")
+  sentimentScore Float       @default(0.85) @map("sentiment_score")
+  aspectsJson    String      @default("{}") @map("aspects_json")
+  isFlagged      Boolean     @default(false) @map("is_flagged")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  @@map("reviews")
+}
+
+model Notification {
+  id           Int      @id @default(autoincrement())
+  recipientUid String   @map("recipient_uid")
+  senderUid    String?  @map("sender_uid")
+  senderName   String?  @map("sender_name")
+  type         String
+  title        String
+  message      String
+  metadataJson String   @default("{}") @map("metadata_json")
+  isRead       Boolean  @default(false) @map("is_read")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}
+
+model DepartmentRoutingRule {
+  id                 Int      @id @default(autoincrement())
+  department         String   @unique
+  weightAvailability Float    @default(0.4) @map("weight_availability")
+  weightSentiment    Float    @default(0.3) @map("weight_sentiment")
+  weightQueueLoad    Float    @default(0.2) @map("weight_queue_load")
+  weightSpeed        Float    @default(0.1) @map("weight_speed")
+  offPeakDiscountPct Int      @default(15) @map("off_peak_discount_pct")
+  updatedAt          DateTime @default(now()) @map("updated_at")
+
+  @@map("department_routing_rules")
+}
+
+model HealthPassportToken {
+  id          Int      @id @default(autoincrement())
+  token       String   @unique
+  patientUid  String   @map("patient_uid")
+  patientName String   @map("patient_name")
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("health_passport_tokens")
+}
+
+model DermaScan {
+  id              Int      @id @default(autoincrement())
+  patientUid      String   @map("patient_uid")
+  scanTarget      String   @map("scan_target")
+  clinicalNotes   String   @map("clinical_notes")
+  pallorRisk      String   @map("pallor_risk")
+  jaundiceRisk    String   @map("jaundice_risk")
+  rashProgression String   @map("rash_progression")
+  urgencyLabel    String   @map("urgency_label")
+  recommendation  String
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("derma_scans")
+}
+
+model InsuranceClaim {
+  id                 Int      @id @default(autoincrement())
+  patientUid         String   @map("patient_uid")
+  appointmentId      Int?     @map("appointment_id")
+  policyProvider     String   @map("policy_provider")
+  planTier           String   @map("plan_tier")
+  icd10Code          String   @map("icd10_code")
+  diagnosisLabel     String   @map("diagnosis_label")
+  estimatedTotalCost Int      @map("estimated_total_cost")
+  coveredAmount      Int      @map("covered_amount")
+  outOfPocketCost    Int      @map("out_of_pocket_cost")
+  preAuthStatus      String   @map("pre_auth_status")
+  packetSummary      String   @map("packet_summary")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@map("insurance_claims")
+}
+
+model PharmacyOrder {
+  id                      Int      @id @default(autoincrement())
+  patientUid              String   @map("patient_uid")
+  prescriptionId          Int      @map("prescription_id")
+  pharmacyName            String   @map("pharmacy_name")
+  distanceKm              Float    @map("distance_km")
+  brandDrugsJson          String   @map("brand_drugs_json")
+  genericAlternativesJson String   @map("generic_alternatives_json")
+  estimatedSavings        Int      @map("estimated_savings")
+  deliveryStatus          String   @map("delivery_status")
+  createdAt               DateTime @default(now()) @map("created_at")
+
+  @@map("pharmacy_orders")
+}
+
+model SecondOpinion {
+  id                   Int      @id @default(autoincrement())
+  doctorId             Int      @map("doctor_id")
+  appointmentId        Int?     @map("appointment_id")
+  patientUid           String?  @map("patient_uid")
+  caseSummary          String   @map("case_summary")
+  consensusDiagnosis   String   @map("consensus_diagnosis")
+  differentialListJson String   @map("differential_list_json")
+  guidelineCitations   String   @map("guideline_citations")
+  confidenceScore      Int      @map("confidence_score")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  @@map("second_opinions")
+}
+
+model CircadianSchedule {
+  id             Int      @id @default(autoincrement())
+  patientUid     String   @map("patient_uid")
+  prescriptionId Int      @map("prescription_id")
+  wakeTime       String   @map("wake_time")
+  breakfastTime  String   @map("breakfast_time")
+  dinnerTime     String   @map("dinner_time")
+  sleepTime      String   @map("sleep_time")
+  scheduleJson   String   @map("schedule_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("circadian_schedules")
+}
+
+model VitalStreak {
+  id              Int      @id @default(autoincrement())
+  patientUid      String   @map("patient_uid")
+  steps           Int      @default(0)
+  restingHr       Int      @default(70) @map("resting_hr")
+  spo2            Int      @default(98)
+  sleepHours      Float    @default(7.5) @map("sleep_hours")
+  medsTakenToday  Boolean  @default(true) @map("meds_taken_today")
+  streakDays      Int      @default(1) @map("streak_days")
+  priorityCredits Int      @default(10) @map("priority_credits")
+  vitalityScore   Int      @default(85) @map("vitality_score")
+  recordedAt      DateTime @default(now()) @map("recorded_at")
+
+  @@map("vital_streaks")
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int      @map("appointment_id")
+  patientUid    String   @map("patient_uid")
+  amount        Int
+  currency      String   @default("INR")
+  status        String   @default("PAID")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("payments")
+}
+
+model BiomarkerLog {
+  id                Int      @id @default(autoincrement())
+  patientUid        String   @map("patient_uid")
+  biomarkerName     String   @map("biomarker_name")
+  value             Float
+  unit              String
+  normalRange       String   @map("normal_range")
+  recordedMonth     String   @map("recorded_month")
+  silentTrendStatus String   @default("STABLE") @map("silent_trend_status")
+  driftNote         String   @map("drift_note")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@map("biomarker_logs")
+}
+
+model AuditHash {
+  id          Int      @id @default(autoincrement())
+  actorUid    String   @map("actor_uid")
+  actionType  String   @map("action_type")
+  entityType  String   @map("entity_type")
+  entityId    Int?     @map("entity_id")
+  summary     String
+  payloadHash String   @map("payload_hash")
+  prevHash    String   @map("prev_hash")
+  entryHash   String   @map("entry_hash")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("audit_hashes")
+}
+
+model UploadedReport {
+  id                   Int      @id @default(autoincrement())
+  patientUid           String   @map("patient_uid")
+  fileName             String   @map("file_name")
+  mimeType             String   @default("application/pdf") @map("mime_type")
+  reportType           String   @default("LAB_PANEL") @map("report_type")
+  conditionThread      String   @map("condition_thread")
+  extractedMetricsJson String   @default("[]") @map("extracted_metrics_json")
+  icd10Codes           String   @default("Z00.00") @map("icd10_codes")
+  plainSummary         String   @map("plain_summary")
+  clinicalBrief        String   @map("clinical_brief")
+  criticalFlag         Boolean  @default(false) @map("critical_flag")
+  criticalReason       String   @default("") @map("critical_reason")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  @@map("uploaded_reports")
+}
+
+model LivingSummary {
+  id                   Int      @id @default(autoincrement())
+  patientUid           String   @unique @map("patient_uid")
+  patientDigest        String   @map("patient_digest")
+  improvedHighlights   String   @default("[]") @map("improved_highlights")
+  worsenedHighlights   String   @default("[]") @map("worsened_highlights")
+  doctorBrief          String   @map("doctor_brief")
+  conditionThreadsJson String   @default("[]") @map("condition_threads_json")
+  careGapsJson         String   @default("[]") @map("care_gaps_json")
+  medEfficacyJson      String   @default("[]") @map("med_efficacy_json")
+  overallHealthScore   Int      @default(82) @map("overall_health_score")
+  updatedAt            DateTime @default(now()) @map("updated_at")
+
+  @@map("living_summaries")
+}
+
+model MonitoringAlert {
+  id                 Int      @id @default(autoincrement())
+  patientUid         String   @map("patient_uid")
+  sourceType         String   @default("REPORT") @map("source_type")
+  severity           String   @default("WATCH")
+  title              String
+  message            String
+  metricHighlight    String   @default("") @map("metric_highlight")
+  autoPriorityBooked Boolean  @default(false) @map("auto_priority_booked")
+  isAcknowledged     Boolean  @default(false) @map("is_acknowledged")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@map("monitoring_alerts")
+}
+
