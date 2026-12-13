@@ -1,269 +1,482 @@
-# CarePlus AI — Smart Clinical Scheduling, Triage & Longitudinal Health Platform
+# 🏥 CarePlus AI — Intelligent Healthcare Scheduling, Clinical Decision Support & Longitudinal Telemetry Platform
 
-**CarePlus AI** is a full-stack intelligent healthcare operating system uniting **predictive machine learning**, **multimodal generative AI**, **computer vision**, **atomic concurrency control**, and **real-time WebSocket synchronization** across three strictly role-isolated workspaces (**Patient Portal**, **Doctor Console**, and **Admin Command Center**).
+<div align="center">
 
-Built with **React 19**, **TypeScript**, **Express + Socket.IO**, **PostgreSQL (Cloud SQL + Drizzle ORM)**, **Firebase Authentication + JWT**, **Tailwind CSS v4**, **Recharts**, **jsPDF**, and **Google Gemini (`@google/genai`)**.
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x%20%2F%207.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Express](https://img.shields.io/badge/Express-4.21-000000?style=for-the-badge&logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle%20ORM-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-Real--Time-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
+![Gemini AI](https://img.shields.io/badge/Google%20Gemini-Multimodal%20AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 
----
+**A production-grade smart clinical operating system combining predictive Machine Learning, Multimodal Generative AI, Computer Vision, Atomic Transaction Concurrency, and Real-Time Telemetry across Patient, Doctor, and Super Admin portals.**
 
-## Table of Contents
-
-1. [Key Capabilities & Role Isolation](#key-capabilities--role-isolation)
-2. [System Architecture](#system-architecture)
-3. [Project Structure](#project-structure)
-4. [ML, Statistical, NLP, Computer Vision & AI Algorithms](#ml-statistical-nlp-computer-vision--ai-algorithms)
-   - [Predictive Scheduling & Triage ML (`src/services/mlEngine.ts`)](#1-predictive-scheduling--triage-ml-srcservicesmlenginets)
-   - [Clinical NLP & Drug Safety Engine (`src/services/nlpClinicalEngine.ts`)](#2-clinical-nlp--drug-safety-engine-srcservicesnlpclinicalenginets)
-   - [Behavioral Anomaly & Risk Gatekeeper (`src/services/riskEngine.ts`)](#3-behavioral-anomaly--risk-gatekeeper-srcservicesriskenginets)
-   - [MCDA Smart Dispatch & Physician Failover (`src/services/dispatchAndFailover.ts`)](#4-mcda-smart-dispatch--physician-failover-srcservicesdispatchandfailoverts)
-   - [Atomic Concurrency & Waitlist Auto-Promotion (`src/services/waitlistEngine.ts`)](#5-atomic-concurrency--waitlist-auto-promotion-srcserviceswaitlistengients)
-   - [Multimodal Clinical AI Innovations (`src/services/aiInnovations.ts`)](#6-multimodal-clinical-ai-innovations-srcservicesaiinnovationsts)
-   - [Longitudinal Sentinel, Trend Drift & Frontier AI (`src/services/frontierAi.ts`)](#7-longitudinal-sentinel-trend-drift--frontier-ai-srcservicesfrontieraits)
-   - [Computer Vision Signature Extraction (`src/lib/signatureExtractor.ts`)](#8-computer-vision-signature-extraction-srclibsignatureextractorts)
-   - [Vector Clinical Prescription & Graph PDF Engine (`src/lib/pdfPrescription.ts`)](#9-vector-clinical-prescription--graph-pdf-engine-srclibpdfprescriptionts)
-5. [Database Schema (28 PostgreSQL Tables)](#database-schema-28-postgresql-tables)
-6. [Getting Started & Local Development](#getting-started--local-development)
-7. [API & Real-Time Event Surface](#api--real-time-event-surface)
+</div>
 
 ---
 
-## Key Capabilities & Role Isolation
+## 📑 Table of Contents
 
-| Portal | Access Model | Core Workflows |
+- [✨ Core Vision & Role Isolation](#-core-vision--role-isolation)
+- [🏗️ System Architecture & Data Flow](#️-system-architecture--data-flow)
+- [📂 Repository Structure](#-repository-structure)
+- [🧠 Machine Learning, Statistical, NLP & AI Algorithms (Deep Dive)](#-machine-learning-statistical-nlp--ai-algorithms-deep-dive)
+  - [1. Logistic Regression No-Show Classifier](#1-logistic-regression-no-show-classifier-srcservicesmlenginets)
+  - [2. Linear Regression Dynamic Queue Delay Estimator](#2-linear-regression-dynamic-queue-delay-estimator-srcservicesmlenginets)
+  - [3. Gemini Symptom-to-Specialty Triage Classifier](#3-gemini-symptom-to-specialty-triage-classifier-srcservicesmlenginets)
+  - [4. Multi-Criteria Decision Analysis (MCDA) Smart Dispatch](#4-multi-criteria-decision-analysis-mcda-smart-dispatch-srcservicesdispatchandfailoverts)
+  - [5. Per-Slot Mutex & Priority-Aware Waitlist Engine](#5-per-slot-mutex--priority-aware-waitlist-engine-srcserviceswaitlistengients)
+  - [6. Aspect-Based Clinical Review Sentiment NLP](#6-aspect-based-clinical-review-sentiment-nlp-srcservicesnlpclinicalenginets)
+  - [7. Drug-Drug, Allergy & Renal Clearance Safety Engine](#7-drug-drug-allergy--renal-clearance-safety-engine-srcservicesnlpclinicalenginets)
+  - [8. Behavioral Anomaly & Quarantine Gatekeeper](#8-behavioral-anomaly--quarantine-gatekeeper-srcservicesriskenginets)
+  - [9. Biomarker Silent-Drift Time-Series Predictor](#9-biomarker-silent-drift-time-series-predictor-srcservicesfrontieraits)
+  - [10. 30-Day Readmission Risk Sentinel](#10-30-day-readmission-risk-sentinel-srcservicesfrontieraits)
+  - [11. Hybrid LOINC/ICD-10 Report Extractor & 24/7 Watchdog](#11-hybrid-loincicd-10-report-extractor--247-watchdog-srcservicesfrontieraits)
+  - [12. Multimodal Generative AI & Clinical Chronobiology Suite](#12-multimodal-generative-ai--clinical-chronobiology-suite)
+  - [13. Computer Vision Integral-Image Signature Extractor](#13-computer-vision-integral-image-signature-extractor-srclibsignatureextractorts)
+  - [14. Vector Graph & Telemetry Prescription PDF Engine](#14-vector-graph--telemetry-prescription-pdf-engine-srclibpdfprescriptionts)
+  - [15. SHA-256 Hash-Chained Medicolegal Audit Ledger](#15-sha-256-hash-chained-medicolegal-audit-ledger-srcservicesfrontieraits)
+- [🗄️ Database Schema (28 PostgreSQL Tables)](#️-database-schema-28-postgresql-tables)
+- [📡 Real-Time WebSockets & REST API Surface](#-real-time-websockets--rest-api-surface)
+- [🔐 Security & Authentication Architecture](#-security--authentication-architecture)
+- [🚀 Local Setup, Build & Verification](#-local-setup-build--verification)
+
+---
+
+## ✨ Core Vision & Role Isolation
+
+**CarePlus AI** addresses the hardest operational and clinical bottlenecks in modern hospital ecosystems—appointment no-shows, unprioritized waitlists, physician overload, medication errors, fragmented PDF lab reports, and missed early biomarker drift—using a clean, strictly **Role-Based Access Controlled (RBAC)** full-stack architecture.
+
+| Workspace | Access Portal | Core Capabilities |
 | :--- | :--- | :--- |
-| **Patient Portal** | Dedicated Patient Sign-In / Registration (`Google OAuth` or Email/Password) | Gemini symptom-to-specialty triage, instant slot booking & priority waitlist tracking, VoicePulse vocal pre-triage, MediLens OCR pill/lab scanning, DermaScan optical risk screening, Living Master Health Summary, LOINC/ICD-10 report ingestion, biomarker silent-drift charts, circadian medication scheduler, QR Health Passport, 48-hour recovery check-ins, and clinical Rx PDF downloads with plotted vital/biomarker graphs. |
-| **Doctor Console** | Admin-approved Medical License Verification (`Doctor` gateway) | Real-time consultation queue & finalized T-60 clinical rosters, 30-second Pre-Visit Clinical Executive Briefs, ConsultLens ambient SOAP note scribe, Drug-Allergy & Diagnostic Redundancy Guardrails, Multi-Agent Second-Opinion Consensus Board, wet-ink signature extraction & digital Rx issuance, and automated emergency leave failover. |
-| **Admin Command** | Provisioned Super Admin Gateway (`Admin` gateway) | Physician license verification & credential governance, department smart-dispatch weight tuning, anomaly quarantine review (`risk_audit_logs`), slot capacity overrides, SHA-256 cryptographic audit ledger integrity verification, and real-time readmission sentinel monitoring. |
+| **🧑‍⚕️ Patient Portal** | `Patient` Gateway (Manual JWT or Google OAuth) | AI symptom triage, one-click MCDA smart dispatch or slot booking, live FIFO/Emergency waitlist tracking, **VoicePulse** acoustic check-ins, **MediLens** OCR pill/lab scanning, **DermaScan** optical screening, LOINC/ICD-10 universal report ingestion, **Living Master Health Summary**, interactive Recharts biomarker & vitality graphs, circadian medication scheduler, QR Health Passport, 48-hour recovery check-ins, and **CarePlus AI** clinical prescription PDF downloads with embedded vital & biomarker trajectory plots. |
+| **👨‍⚕️ Doctor Console** | `Doctor` Gateway (Medical License + Admin Verification) | Real-time daily patient roster, **T-60 automated finalized manifest**, 30-second **Pre-Visit Clinical Executive Briefs**, **ConsultLens** ambient SOAP note scribe with empathy & talk-ratio telemetry, automated Drug-Allergy & Diagnostic Redundancy Guardrails, Multi-Agent **Second-Opinion Consensus Board**, Computer Vision wet-ink signature extraction, digital Rx issuance, and one-click emergency unavailability failover. |
+| **🛡️ Admin Command** | `Admin` Gateway (Provisioned Credentials Only) | Physician onboarding & credential approval, real-time anomaly quarantine review (`risk_audit_logs`), dynamic department MCDA dispatch weight calibration, manual waitlist promotion & capacity overrides, immutable SHA-256 cryptographic ledger verification, and platform-wide 30-day readmission risk monitoring. |
 
 ---
 
-## System Architecture
+## 🏗️ System Architecture & Data Flow
 
-```text
-+-----------------------------------------------------------------------------------+
-|                        React 19 + TypeScript + Tailwind v4 SPA                    |
-|  LandingExperience | AuthModal | PatientPortal | DoctorPortal | AdminPortal        |
-|  GlowingCharts (Recharts) | CV Signature Extractor | jsPDF Graph Rx Generator      |
-+-----------------------------------------+-----------------------------------------+
-                                          | HTTPS REST (/api/*) + Socket.IO (WS)
-+-----------------------------------------v-----------------------------------------+
-|                    Express + Socket.IO Unified Server (server.ts)                  |
-|  Auth Middleware (Firebase Admin Token / HS256 JWT + RBAC Guards)                 |
-+---+---------------------------+---------------------------+-----------------------+
-    |                           |                           |
-    v                           v                           v
-+-------------------+   +-----------------------+   +-------------------------------+
-| Deterministic ML  |   | Concurrency & Routing |   | Multimodal AI (@google/genai) |
-| - Logistic Reg.   |   | - Per-Slot Async Mutex|   | - gemini-4-hydrogen           |
-| - Linear Reg.     |   | - MCDA Smart Dispatch |   | - Structured JSON Schemas     |
-| - Aspect NLP      |   | - T-60 Roster Sweep   |   | - Deterministic Panic Hybrid  |
-| - Drift Slope     |   | - SHA-256 Hash Chain  |   |   Safety Guardrails           |
-+---------+---------+   +-----------+-----------+   +---------------+---------------+
-          |                         |                               |
-          +-------------------------+-------------------------------+
-                                    | Drizzle ORM (pg-pool)
-                                    v
-                  +-----------------------------------+
-                  | Cloud SQL PostgreSQL (28 Tables)  |
-                  +-----------------------------------+
+### High-Level Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph Client["🖥️ Client Tier — React 19 + TypeScript + Tailwind CSS v4"]
+        LP["LandingExperience.tsx\n(Animated Clinical Gateway)"]
+        AM["AuthModal.tsx\n(Role-Isolated Sign In / Register)"]
+        PP["PatientPortal.tsx + PatientFrontierPanels.tsx"]
+        DP["DoctorPortal.tsx"]
+        AP["AdminPortal.tsx"]
+        CV["signatureExtractor.ts\n(CV Adaptive Thresholding)"]
+        PDF["pdfPrescription.ts\n(jsPDF Vector Graph Renderer)"]
+        CH["GlowingCharts.tsx (Recharts)"]
+    end
+
+    subgraph Transport["🔌 Transport & Real-Time Layer"]
+        REST["Express REST API (/api/*)\nBearer Token Auth + RBAC Guards"]
+        WS["Socket.IO Bidirectional Bus\n(slot:updated, waitlist:promoted,\nroster:locked, failover:alert)"]
+    end
+
+    subgraph Intelligence["🧠 Backend Engines & ML Pipelines (src/services/)"]
+        ML["mlEngine.ts\nLogistic Reg. / Linear Reg."]
+        NLP["nlpClinicalEngine.ts\nSentiment NLP / Drug Rules"]
+        RISK["riskEngine.ts\nVelocity & Fraud Scorer"]
+        MCDA["dispatchAndFailover.ts\nMCDA Routing & Failover"]
+        WL["waitlistEngine.ts\nSlot Mutex & T-60 Sweep"]
+        AI["aiInnovations.ts & frontierAi.ts\nGemini 4 Hydrogen + Sentinel"]
+    end
+
+    subgraph Data["🗄️ Persistence & Identity Infrastructure"]
+        PG[("Cloud SQL PostgreSQL\n28 Normalized Tables\n(Drizzle ORM)")]
+        FB["Firebase Admin SDK\n+ HS256 JWT Engine"]
+    end
+
+    Client <--> REST
+    Client <--> WS
+    REST --> FB
+    REST --> Intelligence
+    WS --> WL
+    Intelligence --> PG
+```
+
+### Atomic Booking, Anomaly Gatekeeper & Waitlist Promotion Flow
+
+```mermaid
+flowchart TD
+    A["📥 Patient Requests Booking / Smart Dispatch"] --> B{"⚙️ Slot Mutex Lock\nwithSlotLock(slotId)"}
+    B --> C["📊 Run Logistic Regression\npredictNoShowRisk(features)"]
+    C --> D["🧮 Run Linear Regression\nestimateQueueDelayMins(load)"]
+    D --> E["🛡️ Run Anomaly Gatekeeper\nassessBookingRisk(velocity, history)"]
+    E -->|Score >= 0.55| Q["🚨 Quarantine Booking\nFLAGGED_FOR_ADMIN + Notify Admins"]
+    E -->|Score < 0.55| F{"💺 Open Seats > 0\n& Roster Unlocked?"}
+    F -->|Yes| G["✅ Atomic TX: CONFIRMED\nDecrement Seats + Capture INR Payment"]
+    F -->|No| H["⏳ Atomic TX: WAITLISTED\nAssign Queue Position (Priority-Aware)"]
+    G --> I["📡 Emit Socket.IO\nslot:updated + notification:user"]
+    H --> I
+
+    J["❌ Existing Booking Cancelled\nor Capacity Increased"] --> K["🔄 promoteWaitlistInTx(slotId)"]
+    K --> L["Sort Queue:\n1. EMERGENCY Priority First\n2. FIFO waitlistPosition ASC"]
+    L --> M["⬆️ Auto-Promote Top Candidate\nCapture Hold Payment + Re-Index Queue"]
+    M --> N["📡 Emit waitlist:promoted\n+ Audit Log + Push Notification"]
 ```
 
 ---
 
-## Project Structure
+## 📂 Repository Structure
 
 ```text
 .
-├── server.ts                         # Unified Express REST API, Socket.IO server & Vite SSR/SPA host
-├── vite.config.ts                    # Vite + React + Tailwind v4 build config
-├── index.html                        # HTML entry point & SEO metadata
-├── package.json                      # Dependencies & TypeScript scripts
-├── .env.example                      # Environment variable template (no committed secrets)
+├── server.ts                         # Unified Express REST API, Socket.IO server & T-60 background worker
+├── vite.config.ts                    # Vite 8 + React + Tailwind CSS v4 bundler configuration
+├── index.html                        # Entry HTML template & OpenGraph metadata
+├── package.json                      # Dependencies, TypeScript check & production scripts
+├── .env.example                      # Environment variable template (GEMINI_API_KEY, APP_URL)
+├── README.md                         # Architecture & algorithm documentation
 └── src/
-    ├── App.tsx                       # Root application shell, Socket.IO listener & RBAC router
-    ├── types.ts                      # Shared end-to-end TypeScript domain contracts
+    ├── App.tsx                       # Root RBAC router, Socket.IO client & notification state
+    ├── types.ts                      # Shared strict TypeScript interfaces across client & server
+    ├── index.css                     # Tailwind CSS v4 design tokens & animated clinical theme
     ├── db/
-    │   ├── index.ts                  # PostgreSQL connection pool & Drizzle client
-    │   ├── schema.ts                 # 28 normalized PostgreSQL tables + relations
-    │   ├── seed.ts                   # Idempotent Super Admin & routing weights bootstrap
+    │   ├── index.ts                  # PostgreSQL connection pool & Drizzle ORM instance
+    │   ├── schema.ts                 # 28 relational tables, indexes & constraints
+    │   ├── seed.ts                   # Idempotent Super Admin & department routing rule bootstrap
     │   └── drizzle.config.ts         # Drizzle Kit migration config
     ├── middleware/
-    │   └── auth.ts                   # Dual Firebase Admin + JWT verification & role guards
-    ├── services/                     # All ML, NLP, Risk, Concurrency & Gemini AI engines
+    │   └── auth.ts                   # Dual Firebase ID Token + HS256 JWT verification & RBAC middleware
+    ├── services/                     # Modular ML, Statistical, NLP, Concurrency & Gemini AI services
     │   ├── mlEngine.ts               # Logistic regression no-show, linear queue delay & Gemini triage
-    │   ├── nlpClinicalEngine.ts      # Aspect sentiment analysis & drug/allergy safety rules
-    │   ├── riskEngine.ts             # Behavioral anomaly scoring & quarantine gatekeeper
-    │   ├── dispatchAndFailover.ts    # MCDA slot scoring & physician failover automation
-    │   ├── waitlistEngine.ts         # Per-slot mutex, FIFO/Emergency waitlist & T-60 roster lock
-    │   ├── aiInnovations.ts          # VoicePulse, ConsultLens SOAP scribe & MediLens OCR
-    │   └── frontierAi.ts             # Biomarker silent drift, Readmission Sentinel, LOINC/ICD-10 & Ledger
+    │   ├── nlpClinicalEngine.ts      # Aspect sentiment NLP & pharmacological drug/allergy safety rules
+    │   ├── riskEngine.ts             # Multi-signal behavioral anomaly detection & quarantine scorer
+    │   ├── dispatchAndFailover.ts    # MCDA weighted department routing & emergency leave failover
+    │   ├── waitlistEngine.ts         # Per-slot async mutex, atomic FIFO/emergency promotion & T-60 sweep
+    │   ├── aiInnovations.ts          # VoicePulse acoustic triage, ConsultLens SOAP & MediLens OCR
+    │   └── frontierAi.ts             # Silent-drift predictor, Readmission Sentinel, LOINC/ICD-10 & Ledger
     ├── lib/
-    │   ├── firebase.ts               # Client Firebase Auth SDK & authenticated fetch helper
-    │   ├── firebase-admin.ts         # Server Firebase Admin verification
-    │   ├── signatureExtractor.ts     # Computer Vision adaptive-threshold ink extractor
-    │   └── pdfPrescription.ts        # A4 CarePlus AI Rx PDF generator with vector graphs
+    │   ├── firebase.ts               # Client Firebase Auth SDK & authenticated fetch wrapper
+    │   ├── firebase-admin.ts         # Server Firebase Admin SDK initialization
+    │   ├── signatureExtractor.ts     # Computer Vision summed-area table adaptive ink extractor
+    │   └── pdfPrescription.ts        # A4 CarePlus AI Rx PDF generator with vector biomarker & vital plots
     └── components/
-        ├── LandingExperience.tsx     # Animated clinical gateway & architecture showcase
-        ├── AuthModal.tsx             # Role-isolated portal login & registration UI
-        ├── PatientPortal.tsx         # Patient scheduling, records, Rx & analytics hub
-        ├── PatientFrontierPanels.tsx # Living summary, upload lab/report AI & 24/7 sentinel UI
-        ├── DoctorPortal.tsx          # Clinician queue, SOAP scribe, Rx signer & clinical briefs
-        ├── AdminPortal.tsx           # Governance, dispatch rules, fraud audit & ledger console
-        ├── GlowingCharts.tsx         # Recharts interactive telemetry & analytics visualizations
-        ├── GlassUI.tsx               # Reusable glassmorphic clinical design primitives
-        ├── NotificationDrawer.tsx    # Real-time WebSocket clinical alerts drawer
-        ├── ProfileModal.tsx          # Patient/physician profile, blood group & allergy vault
-        └── ClinicalLoader.tsx        # Animated ECG loading state
+        ├── LandingExperience.tsx     # Animated clinical gateway homepage & interactive showcase
+        ├── AuthModal.tsx             # Role-isolated portal login & registration modal
+        ├── PatientPortal.tsx         # Patient scheduling, vault, Rx & analytics workspace
+        ├── PatientFrontierPanels.tsx # Living health summary, universal report upload & 24/7 sentinel UI
+        ├── DoctorPortal.tsx          # Clinician roster, SOAP scribe, Rx writer & consensus workspace
+        ├── AdminPortal.tsx           # Governance console, routing weights, quarantine & ledger verification
+        ├── GlowingCharts.tsx         # Recharts interactive telemetry & clinical analytics charts
+        ├── GlassUI.tsx               # Glassmorphic clinical UI primitives
+        ├── NotificationDrawer.tsx    # Live WebSocket clinical alerts feed
+        ├── ProfileModal.tsx          # Patient/clinician blood group, allergy & profile manager
+        └── ClinicalLoader.tsx        # Animated ECG waveform loading screen
 ```
 
 ---
 
-## ML, Statistical, NLP, Computer Vision & AI Algorithms
+## 🧠 Machine Learning, Statistical, NLP & AI Algorithms (Deep Dive)
 
-Every machine learning model, heuristic scorer, NLP pipeline, and LLM call in this codebase is modularized inside `src/services/` and `src/lib/`.
-
-### 1. Predictive Scheduling & Triage ML (`src/services/mlEngine.ts`)
-
-| Component | Algorithm / Model | Input Features & Formulation | Output |
-| :--- | :--- | :--- | :--- |
-| **Appointment No-Show Classifier** (`predictNoShowRisk`) | **Logistic Regression Classifier** | Features: booking lead time ($\text{days}$), day-of-week variance (Mon/Fri weights), off-peak commute hours ($\le 8$ or $\ge 16$), historical no-show ratio ($\frac{\text{pastNoShows}}{\text{pastBookings}}$, fallback $0.08$), and priority flag.<br>Computes $\text{logit} = -2.15 + \sum w_i x_i$ and activates via $\sigma(\text{logit}) = \frac{1}{1 + e^{-\text{logit}}}$ clamped to $[0.04, 0.95]$. | `{ score, label: LOW \| MEDIUM \| HIGH, factors[] }` |
-| **Dynamic Queue Delay Estimator** (`estimateQueueDelayMins`) | **Linear Regression Estimator** | Computes predicted clinic wait delay in minutes from slot capacity utilization ($\frac{\text{bookedCount}}{\text{totalCapacity}}$), physician consultation-time drift above 15 minutes ($\max(0, \text{avgConsultMins} - 15) \times 1.35$), active queue load, and waitlist depth ($\text{waitlistCount} \times 3.5$), bounded to $[0, 75]\text{ mins}$. | Estimated wait delay in minutes |
-| **Symptom-to-Specialty Triage** (`analyzeSymptomsWithGemini`) | **LLM Structured Classification** (`gemini-4-hydrogen`) | Maps free-text patient symptoms against live hospital departments using constrained JSON schema decoding (`responseSchema`). | `{ urgency, summary, redFlags[], specialties[{ specialty, matchScore, clinicalRationale }] }` |
+All algorithmic logic lives cleanly inside `src/services/` and `src/lib/` with strict TypeScript contracts and zero opaque magic.
 
 ---
 
-### 2. Clinical NLP & Drug Safety Engine (`src/services/nlpClinicalEngine.ts`)
+### 1. Logistic Regression No-Show Classifier (`src/services/mlEngine.ts`)
 
-| Component | Algorithm / Method | How It Works |
+**Purpose:** Estimates the probability $P(\text{No-Show})$ at booking time so clinics can anticipate attendance variance and adjust overbooking or reminders proactively.
+
+**Step-by-Step Execution (`predictNoShowRisk`):**
+1. **Feature Extraction:**
+   - Computes **booking lead time** in days: $\Delta t = \max\left(0, \frac{t_{\text{slot}} - t_{\text{now}}}{86400\text{s}}\right)$.
+   - Extracts **day of week** ($0\text{–}6$) and **slot start hour** ($0\text{–}23$).
+   - Computes **historical patient no-show ratio**: $r_{\text{past}} = \frac{\text{pastNoShows}}{\text{pastBookings}}$ (smooth cold-start prior of $0.08$ when $\text{pastBookings} = 0$).
+2. **Linear Logit Computation:**
+   $$\text{logit} = -2.15 + 0.65 \cdot \mathbb{I}(\Delta t > 7) - 0.45 \cdot \mathbb{I}(\Delta t \le 1) + 0.28 \cdot \mathbb{I}(\text{Mon} \lor \text{Fri}) + 0.34 \cdot \mathbb{I}(\text{hour} \le 8 \lor \text{hour} \ge 16) + 3.1 \cdot r_{\text{past}} - 1.4 \cdot \mathbb{I}(\text{EMERGENCY})$$
+3. **Sigmoid Probability Activation & Calibration:**
+   $$P(\text{No-Show}) = \text{clamp}\left(\frac{1}{1 + e^{-\text{logit}}},\ 0.04,\ 0.95\right)$$
+4. **Decision Tier & Explainability:**
+   - Classifies into **`HIGH`** ($\ge 0.55$), **`MEDIUM`** ($\ge 0.28$), or **`LOW`** ($< 0.28$), returning human-readable clinical risk `factors[]` alongside the probability score.
+
+---
+
+### 2. Linear Regression Dynamic Queue Delay Estimator (`src/services/mlEngine.ts`)
+
+**Purpose:** Predicts real-time clinic waiting-room delay in minutes for any open or active slot (`estimateQueueDelayMins`).
+
+**Mathematical Formulation:**
+1. Compute capacity utilization: $U = \frac{\text{bookedCount}}{\max(1, \text{totalCapacity})}$.
+2. Compute physician consultation duration drift above standard 15-minute baseline: $\Delta d = \max(0, \text{avgConsultMins} - 15)$.
+3. Compute bounded linear delay regression:
+   $$\hat{D}_{\text{mins}} = \min\Big(75,\ \max\big(0,\ \text{round}(1.35 \cdot U \cdot \Delta d + 2.2 \cdot \max(0, \text{bookedCount} - 2) + 3.5 \cdot \text{waitlistCount})\big)\Big)$$
+
+---
+
+### 3. Gemini Symptom-to-Specialty Triage Classifier (`src/services/mlEngine.ts`)
+
+**Purpose:** Translates unstructured patient symptom narratives into structured clinical triage routing (`analyzeSymptomsWithGemini`).
+
+**Pipeline Steps:**
+1. Fetches live available clinical specialties directly from PostgreSQL (`Cardiology`, `Neurology`, `Internal Medicine`, `Orthopedics`, `Dermatology`, `Pulmonology`, etc.).
+2. Invokes **`gemini-4-hydrogen`** (`@google/genai`) with conservative triage system instructions and strict JSON `responseSchema`.
+3. Outputs ranked specialty recommendations (`matchScore` $0\text{–}100$, `clinicalRationale`), urgency classification (`ROUTINE | URGENT | EMERGENCY`), and immediate red-flag warnings without issuing unauthorized diagnoses.
+
+---
+
+### 4. Multi-Criteria Decision Analysis (MCDA) Smart Dispatch (`src/services/dispatchAndFailover.ts`)
+
+**Purpose:** Automatically assigns the mathematically optimal physician and time slot when a patient selects *"Smart Department Dispatch"* instead of browsing manually (`dispatchByDepartmentAtomic`).
+
+**Algorithm Steps:**
+1. **Candidate Filtering:** Queries all `APPROVED`, currently available (`isUnavailableToday = false`) specialists in the requested department with unlocked, non-full slots (`bookedCount < totalCapacity`).
+2. **Feature Normalization ($[0, 1]$):**
+   - **Availability Score:** $S_{\text{avail}} = \frac{\text{totalCapacity} - \text{bookedCount}}{\text{totalCapacity}}$
+   - **Sentiment Score:** $S_{\text{sent}} = \text{clamp}\left(\frac{\text{sentimentScore}}{5},\ 0,\ 1\right)$
+   - **Low Queue Congestion Score:** $S_{\text{queue}} = 1 - \min\left(1,\ \frac{\text{waitlistCount}}{5}\right)$
+   - **Throughput Speed Score:** $S_{\text{speed}} = \text{clamp}\left(\frac{35 - \text{avgConsultMins}}{25},\ 0,\ 1\right)$
+3. **Configurable Weighted Sum:** Using live Admin weights stored in `department_routing_rules` (defaults: $w_1=0.40,\ w_2=0.30,\ w_3=0.20,\ w_4=0.10$):
+   $$\text{DispatchScore} = w_1 S_{\text{avail}} + w_2 S_{\text{sent}} + w_3 S_{\text{queue}} + w_4 S_{\text{speed}}$$
+4. **Winner Selection & Atomic Booking:** Sorts candidates descending by `dispatchScore`, locks the winning slot, runs no-show & anomaly gatekeeping, and books atomically.
+5. **Automated Physician Leave Failover (`triggerDoctorUnavailabilityAtomic`):** If an attending physician declares emergency unavailability, the engine finds affected upcoming slots, scans same-specialty colleagues for nearest open alternatives, pushes `failover:alert` WebSocket notifications, and supports one-click atomic re-routing (`rerouteAppointmentAtomic`).
+
+---
+
+### 5. Per-Slot Mutex & Priority-Aware Waitlist Engine (`src/services/waitlistEngine.ts`)
+
+**Purpose:** Guarantees **zero double-booking race conditions** under concurrent high-load requests and automates priority-aware FIFO waitlist promotion.
+
+**Concurrency & Promotion Pipeline:**
+1. **In-Memory Promise Mutex (`withSlotLock`):** Serializes concurrent operations targeting the same `slotId` before entering PostgreSQL ACID transactions (`db.transaction`).
+2. **Priority-Aware Queue Sorting (`promoteWaitlistInTx`):**
+   Orders waiting appointments strictly by:
+   `CASE WHEN priorityLevel = 'EMERGENCY' THEN 0 ELSE 1 END ASC`, followed by `waitlistPosition ASC`, then `bookedAt ASC`.
+3. **Auto-Promotion Side Effects:** Automatically promotes candidates into freed seats, transitions status to `CONFIRMED`, captures `AUTO_WAITLIST_HOLD` payments, re-indexes remaining waitlist positions, writes audit logs to `waitlist_logs`, and broadcasts real-time `waitlist:promoted` events over Socket.IO.
+4. **Background T-60 Roster Finalization Sweep (`runAutomaticT60RosterSweep`):** Runs periodically on the server to freeze slots starting within 60 minutes, compiles an immutable clinical manifest (`rosterManifestJson` containing blood groups, allergies, symptoms, and pre-visit digests), and resolves leftover waitlists cleanly.
+
+---
+
+### 6. Aspect-Based Clinical Review Sentiment NLP (`src/services/nlpClinicalEngine.ts`)
+
+**Purpose:** Converts qualitative post-visit patient reviews into structured physician quality metrics (`analyzeReviewSentiment`).
+
+**Pipeline Steps:**
+1. Tokenizes review text against curated clinical positive (`thorough`, `punctual`, `empathetic`, `explained`, etc.) and negative (`rushed`, `delayed`, `dismissive`, `confusing`, etc.) lexicons.
+2. Blends star rating with lexical polarity differential:
+   $$\text{SentimentScore} = \text{clamp}\left(0.75 \cdot \frac{\text{rating}}{5} + 0.15 + 0.06 \cdot (\text{posHits} - \text{negHits}),\ 0.08,\ 0.99\right)$$
+3. Extracts three independent `1.0–5.0` aspect ratings—**Punctuality**, **Diagnosis Clarity**, and **Bedside Manner**—feeding directly back into MCDA Smart Dispatch weights.
+
+---
+
+### 7. Drug-Drug, Allergy & Renal Clearance Safety Engine (`src/services/nlpClinicalEngine.ts`)
+
+**Purpose:** Prevents adverse drug events before digital prescriptions are signed (`checkDrugInteractionsAndAllergies`).
+
+**4-Way Cross-Check Pipeline:**
+1. **Input Aggregation:** Merges drafted Rx medications with (a) patient's active/historical Rx list, (b) **MediLens** OCR-scanned pill bottles, (c) MediLens lab flags, and (d) recorded allergies.
+2. **Allergy Cross-Reactivity Matrix:** Screens Beta-Lactams/Penicillins, Sulfonamides, NSAIDs, and Statins against `patient.allergies`.
+3. **Renal Biomarker Guardrail:** Automatically flags nephrotoxic or renally cleared drugs (`metformin`, `ibuprofen`, `naproxen`, `ketorolac`, `lisinopril`) if lab records contain `creatinine`, `eGFR`, or `renal` flags.
+4. **Bidirectional Drug-Drug Interaction Rules:** Detects `CRITICAL` and `MODERATE` pairs—e.g., Anticoagulants + NSAIDs (GI/intracranial bleed risk), Triptans + SSRIs/SNRIs (Serotonin Syndrome), Non-DHP CCBs + Beta-Blockers (AV nodal block), Macrolides/Fluoroquinolones + QTc-prolonging agents (Torsades de Pointes), and ACEi/ARB + Potassium-sparing agents (hyperkalemia).
+
+---
+
+### 8. Behavioral Anomaly & Quarantine Gatekeeper (`src/services/riskEngine.ts`)
+
+**Purpose:** Real-time fraud, abuse, and clinical safety anomaly detection across bookings, clinician signups, and prescriptions (`RISK_FLAG_THRESHOLD = 0.55`).
+
+| Scorer Function | Heuristic & Telemetry Signals | Trigger Threshold |
 | :--- | :--- | :--- |
-| **Aspect-Based Review Sentiment** (`analyzeReviewSentiment`) | **Lexical Polarity + Multi-Aspect NLP** | Combines normalized star rating ($0.75 \times \frac{\text{rating}}{5} + 0.15$) with domain lexicon hit differential ($(\text{posHits} - \text{negHits}) \times 0.06$) and extracts three independent clinical care aspect scores (`punctuality`, `diagnosisClarity`, `bedsideManner` on a `1.0–5.0` scale). |
-| **Drug-Drug & Allergy Safety Guardrail** (`checkDrugInteractionsAndAllergies`) | **Pharmacological Rule Graph & Cross-Reactivity Matching** | Evaluates newly drafted medications against: (1) Patient documented allergies (Beta-Lactam/Penicillin, Sulfonamide, NSAID, Statin classes), (2) Active/historical prescriptions, (3) MediLens OCR scanned pill bottles, and (4) Renal clearance lab flags (`creatinine`, `eGFR`) to catch critical combinations (e.g., Anticoagulants + NSAIDs, SSRIs + Triptans, Verapamil/Diltiazem + Beta-Blockers, QTc-prolonging macrolides). |
+| **`assessBookingRisk`** | Queries SQL booking velocity within trailing **5 minutes** ($\ge 3$ bookings $\rightarrow +0.48$), checks historical `pastNoShows >= 3` ($+0.36$), and flags repeat `EMERGENCY` priority abuse in one session ($+0.30$). | Quarantines appointment as `FLAGGED_FOR_ADMIN` & emits `security:flagged` alert. |
+| **`assessDoctorSignupRisk`** | Validates license syntax against `^MD-[A-Z0-9]{4,10}$` or `^DOC-[0-9]{4,8}$` ($+0.52$ penalty on mismatch) and checks disposable email domains (`+0.35`). | Flags application inside Admin credential review queue. |
+| **`assessPrescriptionRisk`** | Detects polypharmacy ($>5$ drugs per Rx, $+0.35$), dosage unit outliers ($>2000$, $+0.50$), duration outliers ($>180$ days, $+0.35$), and unaddressed critical drug interactions ($+0.25$). | Logs immutable quarantine event in `risk_audit_logs`. |
 
 ---
 
-### 3. Behavioral Anomaly & Risk Gatekeeper (`src/services/riskEngine.ts`)
+### 9. Biomarker Silent-Drift Time-Series Predictor (`src/services/frontierAi.ts`)
 
-| Scorer | Signals Monitored | Action |
+**Purpose:** Catches subtle, pre-pathological deterioration in lab trends **before** values cross standard clinical abnormality cutoffs (`evaluateBiomarkerSilentDrift`).
+
+**Algorithm Logic:**
+1. Sorts patient's longitudinal measurements chronologically by `recordedMonth` for tracked markers (`HbA1c`, `LDL Cholesterol`, `Hemoglobin`, `Serum Creatinine`, `TSH`).
+2. Computes month-over-month delta: $\Delta = v_t - v_{t-1}$.
+3. Applies boundary + early-warning zone rules:
+   - **`BORDERLINE`**: Value crosses `highCutoff` or falls below `lowCutoff`.
+   - **`SILENT_DRIFT_UP`**: Value is still normal ($< \text{highCutoff}$), yet $\Delta > 0$ AND $v_t \ge 0.92 \times \text{highCutoff}$ (within top 8% warning band).
+   - **`SILENT_DRIFT_DOWN`**: Value is still normal, yet $\Delta < 0$ AND $v_t \le 1.08 \times \text{lowCutoff}$.
+   - **`STABLE`**: Steady within safe physiological ranges.
+
+---
+
+### 10. 30-Day Readmission Risk Sentinel (`src/services/frontierAi.ts`)
+
+**Purpose:** Computes a multi-modal readmission & escalation risk score (`evaluateReadmissionSentinel`) mapped to evidence-based clinical pathways.
+
+**Scoring Matrix (Base = `18`, Clamped `[12, 94]`):**
+- **Biomarker Drift / Borderline Markers:** $+\min(32,\ \text{driftCount} \times 10)$
+- **Post-Rx Worsening Check-in (48h Recovery Loop):** $+30$
+- **Urgent / Emergency VoicePulse Triage Signal:** $+18$
+- **Active Polypharmacy ($\ge 2$ prescriptions):** $+8$
+- **Classification & Clinical Pathway:**
+  - **`HIGH` ($\ge 68$):** *ACC/AHA Transitional Care Outreach (48h tele-triage + lab re-check)*
+  - **`ELEVATED` ($\ge 42$):** *Preventive Metabolic & Lipid Guideline Pathway (30-day follow-up)*
+  - **`LOW` ($< 42$):** *Routine Longitudinal Wellness Maintenance*
+
+---
+
+### 11. Hybrid LOINC/ICD-10 Report Extractor & 24/7 Watchdog (`src/services/frontierAi.ts`)
+
+```mermaid
+flowchart LR
+    UP["📄 Patient Uploads PDF / Image / Text Report"] --> DET["⚙️ Deterministic Regex Safety Parser\nExtracts K+, Troponin I, HbA1c,\nLDL, Hb, Creatinine, SpO2 + LOINC"]
+    UP --> GEM["🤖 Gemini 4 Hydrogen Multimodal OCR\nExtracts All Metrics, Condition Thread,\nICD-10 Codes & Plain Summary"]
+    DET --> MERGE["🛡️ Fail-Safe Merge Layer\nfinalCritical = gemini.critical || det.critical\n(LLM can NEVER suppress panic labs!)"]
+    GEM --> MERGE
+    MERGE --> DB["💾 Save to uploaded_reports"]
+    DB --> LIV["🧬 synthesizeLivingSummaryAndSentinel()\n• Group Omni-Report Threads\n• Compute Med Before/After Efficacy\n• Audit USPSTF/AHA Care Gaps\n• Trigger 24/7 Critical Monitoring Alerts"]
+```
+
+**Guaranteed Critical Panic Thresholds (Deterministic Safety Floor):**
+- **Serum Potassium:** $\ge 6.0$ or $\le 2.8\text{ mmol/L}$ (`LOINC 2823-3`)
+- **Troponin I:** $\ge 0.4\text{ ng/mL}$ (`LOINC 10839-9`)
+- **Oxygen Saturation ($\text{SpO}_2$):** $\le 90\%$ (`LOINC 59408-5`)
+- **Hemoglobin:** $\le 7.5\text{ g/dL}$ (`LOINC 718-7`)
+- **HbA1c:** $\ge 9.5\%$ (`LOINC 4548-4`)
+- **Serum Creatinine:** $\ge 2.2\text{ mg/dL}$ (`LOINC 2160-0`)
+
+---
+
+### 12. Multimodal Generative AI & Clinical Chronobiology Suite
+
+| Module | File | Technical Mechanism |
 | :--- | :--- | :--- |
-| **Booking Velocity & Abuse Scorer** (`assessBookingRisk`) | 5-minute SQL burst velocity window ($\ge 3$ bookings adds $+0.48$), repeat no-show count, and repeated emergency-priority abuse in one session. | Actions scoring $\ge 0.55$ (`RISK_FLAG_THRESHOLD`) are quarantined (`FLAGGED_FOR_ADMIN`) and persisted to `risk_audit_logs`. |
-| **Physician Credential Screening** (`assessDoctorSignupRisk`) | Regex validation of medical license formats (`MD-XXXX` / `DOC-XXXX`) and disposable email domain heuristics. | Flags suspicious registrations for manual Super Admin review. |
-| **Prescription Outlier Detector** (`assessPrescriptionRisk`) | Flags polypharmacy ($>5$ drugs per Rx), extreme dosage quantities ($>2000\text{ mg/units}$), extended durations ($>180\text{ days}$), and unresolved critical interaction conflicts. | Records risk score & reasons in audit trail and notifies Admins on high-risk actions. |
+| **🎙️ VoicePulse AI** | `src/services/aiInnovations.ts` | Analyzes audio `inlineData` + patient notes via `gemini-4-hydrogen` to score `vocalJitterScore` ($0.05\text{–}0.95$), `respiratoryCadence`, `fatigueLevel`, and priority `triageBoostScore` ($0\text{–}35$). |
+| **🩺 ConsultLens Scribe** | `src/services/aiInnovations.ts` | Converts consultation transcripts into structured `SOAP` notes (`Subjective`, `Objective`, `Assessment`, `Plan`) plus clinician `empathyScore` ($60\text{–}99$) and talk-time balance ratios. |
+| **🔬 MediLens OCR** | `src/services/aiInnovations.ts` | Extracts active drugs, strengths, schedules, and abnormal lab markers from uploaded pill bottles or diagnostic images. |
+| **👁️ DermaScan Lite** | `src/services/frontierAi.ts` | Multimodal optical risk screening for rash border progression, anemia pallor, and scleral icterus/jaundice. |
+| **🧬 Diagnostic Redundancy Blocker** | `src/services/frontierAi.ts` | Checks requested lab/imaging orders against recent MediLens scans & prior prescriptions within modality validity windows (`Troponin: 14d`, `CBC/BMP/ECG: 30d`, `Lipid/HbA1c: 90d`, `CT: 120d`, `MRI: 180d`) to prevent duplicate spending (`Rs.`). |
+| **⏰ Circadian Medication Scheduler** | `src/services/frontierAi.ts` | Aligns dosing times to patient wake/meal/sleep circadian phases (e.g., pre-breakfast empty-stomach PPIs/thyroid drugs vs. nocturnal hepatic cholesterol synthesis for statins). |
+| **👥 Multi-Agent Second Opinion** | `src/services/frontierAi.ts` | Simulates a 3-specialist consensus panel (Attending + Internal Medicine + Clinical Pharmacologist) returning ranked differentials, AHA/NICE/IDSA citations, and confidence scores. |
+| **💳 Cashless Insurance Copilot** | `src/services/frontierAi.ts` | Maps diagnoses to ICD-10 codes and computes transparent covered vs. out-of-pocket estimates in `Rs.`. |
 
 ---
 
-### 4. MCDA Smart Dispatch & Physician Failover (`src/services/dispatchAndFailover.ts`)
+### 13. Computer Vision Integral-Image Signature Extractor (`src/lib/signatureExtractor.ts`)
 
-- **Multi-Criteria Decision Analysis (MCDA) Routing (`dispatchByDepartmentAtomic`)**:
-  Dynamically ranks open slots across all approved, available physicians in a target department using Admin-configurable department weights stored in `department_routing_rules`:
-  $$\text{DispatchScore} = w_1 \cdot \text{Availability} + w_2 \cdot \text{Sentiment} + w_3 \cdot \text{LowQueueLoad} + w_4 \cdot \text{ConsultSpeed}$$
-  Default weights: $w_1 = 0.40$ (open seat ratio), $w_2 = 0.30$ (normalized NLP review sentiment), $w_3 = 0.20$ ($1 - \min(1, \frac{\text{waitlist}}{5})$), $w_4 = 0.10$ (normalized consultation throughput).
-- **Automated Leave Failover (`triggerDoctorUnavailabilityAtomic` / `rerouteAppointmentAtomic`)**:
-  When a physician marks emergency unavailability, active bookings are atomically notified with nearest open same-specialty alternatives for one-click patient re-routing.
+**Purpose:** Converts raw smartphone photos of handwritten doctor signatures on uneven or shadowed paper into clean, transparent-background PNG stamps for official Rx PDFs—running 100% client-side in HTML5 Canvas.
 
----
-
-### 5. Atomic Concurrency & Waitlist Auto-Promotion (`src/services/waitlistEngine.ts`)
-
-- **Per-Slot Async Mutex (`withSlotLock`) + Serializable DB Transactions**: Prevents double-booking race conditions under concurrent requests.
-- **Priority-Aware FIFO Waitlist Promotion (`promoteWaitlistInTx`)**: On cancellation, slot capacity increase, or Admin override, `EMERGENCY` triage appointments are promoted ahead of `STANDARD` FIFO waitlist positions, automatically capturing hold payments, re-indexing queue positions, and emitting Socket.IO updates.
-- **T-60 Roster Finalization Sweep (`runAutomaticT60RosterSweep`)**: Locks consultation slots 60 minutes prior to start time, builds an immutable `rosterManifestJson` snapshot (allergies, blood group, symptoms, clinical digest), and auto-resolves unpromoted waitlist items.
+**Step-by-Step CV Pipeline (`extractTransparentSignature`):**
+1. **Downsampling & Grayscale Luminance:** Resizes up to $900\text{px}$ max dimension and converts RGB to ITU-R BT.601 luminance:
+   $$Y = 0.299 R + 0.587 G + 0.114 B$$
+2. **$O(W \times H)$ Summed-Area Table (Integral Image):** Constructs prefix-sum table $I(x,y)$ so the local paper background mean $\mu(x,y)$ over any adaptive window radius $r = \max(8, \lfloor 0.035 \cdot \min(W,H) \rfloor)$ is queried in exact **$O(1)$ time per pixel**:
+   $$\text{Sum} = I(x_2,y_2) - I(x_1,y_2) - I(x_2,y_1) + I(x_1,y_1)$$
+3. **Adaptive Ink Segmentation:** Marks pixel as foreground ink if $Y(x,y) < \mu(x,y) - \text{sensitivity}$ and $Y(x,y) < 215$.
+4. **Morphological Speckle Removal & Bounding-Box Crop:** Requires neighbor ink connectivity inside a $3 \times 3$ kernel, computes tight ink extrema `[minX..maxX, minY..maxY]` with `12px` padding, recolors strokes to crisp clinical ink, sets background alpha to `0`, and exports a transparent `PNG`.
 
 ---
 
-### 6. Multimodal Clinical AI Innovations (`src/services/aiInnovations.ts`)
+### 14. Vector Graph & Telemetry Prescription PDF Engine (`src/lib/pdfPrescription.ts`)
 
-- **VoicePulse AI (`analyzeVocalBiomarkersWithGemini`)**: Accepts audio recordings (`inlineData`) and intake text to evaluate acoustic indicators (`vocalJitterScore` `0.05–0.95`, `respiratoryCadence`, `fatigueLevel`) and assign a `triageBoostScore` (`0–35`) for urgent queue prioritization.
-- **ConsultLens Ambient Scribe (`generateSoapNoteWithGemini`)**: Transforms doctor-patient consultation transcripts into structured **SOAP** documentation (`Subjective`, `Objective`, `Assessment`, `Plan`) while scoring communication balance (`empathyScore`, `doctorTalkRatio`, `patientTalkRatio`).
-- **MediLens Scanner (`scanPillOrLabWithGemini`)**: Multimodal image/text OCR extractor normalizing pill packaging and lab sheets into structured medications, schedules, and abnormal clinical flags.
+**Purpose:** Renders a multi-page-aware, pharmacy-ready **CarePlus AI** clinical prescription PDF (`CarePlus_Rx_<id>_<patient>.pdf`) enriched with live longitudinal telemetry fetched from `GET /api/prescriptions/:id/pdf-context`.
 
----
-
-### 7. Longitudinal Sentinel, Trend Drift & Frontier AI (`src/services/frontierAi.ts`)
-
-- **Biomarker Silent-Drift Predictor (`evaluateBiomarkerSilentDrift`)**: Evaluates longitudinal time-series readings (`HbA1c`, `LDL Cholesterol`, `Hemoglobin`, `Serum Creatinine`, `TSH`) to detect **silent upward/downward drift** when a value is still technically within normal limits yet $\ge 92\%$ toward an upper clinical cutoff (or $\le 108\%$ of a lower cutoff).
-- **30-Day Readmission Risk Sentinel (`evaluateReadmissionSentinel`)**: Aggregates silent biomarker drift, `WORSENING` 48-hour recovery check-ins, non-routine VoicePulse triggers, and prescription complexity into a calibrated score (`12–94%`, `LOW | ELEVATED | HIGH`) paired with guideline pathways (e.g., *ACC/AHA Transitional Care Outreach*).
-- **Hybrid LOINC / ICD-10 Universal Report Ingest (`extractAndThreadReportWithGemini` + `deterministicParseClinicalReport`)**: Combines deterministic regex clinical extraction with Gemini multimodal parsing so critical panic thresholds ($\text{Potassium} \ge 6.0 / \le 2.8$, $\text{Troponin I} \ge 0.4$, $\text{SpO}_2 \le 90\%$, $\text{Hemoglobin} \le 7.5$, $\text{HbA1c} \ge 9.5\%$) are guaranteed to trigger escalation alerts even if an upstream API fails.
-- **Living Master Health Summary & 24/7 Continuous Watchdog (`synthesizeLivingSummaryAndSentinel`)**: Synthesizes omni-report condition threads, medication efficacy before/after deltas, USPSTF/AHA care-gap watchdogs, and patient/doctor handoff digests.
-- **Additional Clinical Modules**:
-  - **DermaScan Lite (`analyzeDermaScanWithGemini`)**: Optical risk screening for rash progression, anemia pallor, and scleral icterus.
-  - **Diagnostic Redundancy Blocker (`detectDiagnosticTestRedundancy`)**: Prevents duplicate lab/imaging orders within modality-specific clinical validity windows (`14–180 days`) and estimates cost savings in `Rs.`.
-  - **Chronobiology Circadian Scheduler (`buildCircadianMedicationSchedule`)**: Aligns drug absorption kinetics (e.g., morning empty-stomach PPIs/thyroid vs. nocturnal statin lipid synthesis).
-  - **Multi-Agent Second-Opinion Consensus (`runSecondOpinionConsensusWithGemini`)**, **Insurance Cashless Pre-Auth Copilot (`generateInsurancePreAuthWithGemini`)**, **Generic Bio-Equivalent Radar**, **Multilingual Rx/Summary Translator**, and **Tamper-Evident SHA-256 Hash-Chained Audit Ledger (`appendAuditLedgerHash` / `verifyAuditLedgerIntegrity`)**.
+**Generated Document Sections:**
+1. **Header & Brand Emblem:** Canvas-generated high-DPI rounded gradient emblem with medical cross & ECG pulse + Rx ID, issue timestamp, and verification badge.
+2. **Dual Metadata Cards:** Prescribing physician (specialty, degree, medical license, contact) + patient encounter profile (blood group, documented allergies, slot time).
+3. **Diagnosis, Medications & Safety Alerts:** Primary diagnosis banner, `Rx` alternating-row medication table, and critical interaction alerts if present.
+4. **6-Box Telemetry KPI Strip:** Displays `Vitality Score %`, `Resting HR (bpm)`, `SpO2 (%)`, `Sleep & Steps`, `Priority Credits`, and `30-Day Readmission Risk % & Level`.
+5. **Native Vector-Plotted Clinical Graphs:**
+   - **Biomarker Trajectory Charts (2-Column Grid):** Dynamically draws min/mid/max gridlines, connecting trend polylines, plotted data nodes with numeric values, month X-axis labels, reference limits, and drift status badges (`STABLE`, `DRIFT UP`, `IMPROVING`, `BORDERLINE`).
+   - **Daily Vitals Progression Bar & Line Chart:** Plots Vitality Score bars alongside Resting HR and $\text{SpO}_2$ trajectories.
+6. **Lab Orders, Clinical Notes & Wet-Ink Signature:** Appends ordered labs, follow-up notes, the extracted transparent physician signature PNG, and page-numbered footers.
 
 ---
 
-### 8. Computer Vision Signature Extraction (`src/lib/signatureExtractor.ts`)
+### 15. SHA-256 Hash-Chained Medicolegal Audit Ledger (`src/services/frontierAi.ts`)
 
-- **Integral-Image Adaptive Thresholding Pipeline (`extractTransparentSignature`)**:
-  1. Converts uploaded physician signature photos to ITU-R BT.601 grayscale ($Y = 0.299R + 0.587G + 0.114B$).
-  2. Constructs a 2D **Summed-Area Table (Integral Image)** in $O(W \times H)$ time to compute local window means in $O(1)$ per pixel—eliminating uneven paper lighting and shadows.
-  3. Applies **morphological 3x3 neighbor connectivity filtering** to strip isolated speckle noise.
-  4. Computes tight ink bounding boxes (`minX, maxX, minY, maxY`) and exports a cropped, transparent-background PNG ready for clinical PDF embedding.
+**Purpose:** Provides cryptographic tamper-evidence for sensitive clinical actions (`appendAuditLedgerHash`, `verifyAuditLedgerIntegrity`).
 
----
-
-### 9. Vector Clinical Prescription & Graph PDF Engine (`src/lib/pdfPrescription.ts`)
-
-- Generates multi-page-aware A4 PDFs (`CarePlus_Rx_<id>_<patient>.pdf`) containing:
-  - Canvas-rendered **CarePlus AI** brand emblem + verified physician credentials & license metadata.
-  - Patient encounter metadata (blood group, documented allergies, appointment reference).
-  - Structured `Rx` medication table and drug-interaction guardrail alerts.
-  - 6-metric telemetry strip (`Vitality Score`, `Resting HR`, `SpO2`, `Sleep/Steps`, `Priority Credits`, `30d Readmission Risk`).
-  - **Native vector-plotted Biomarker Trajectory Charts** and **Daily Vitals Progression Bar/Line Charts** drawn directly in `jsPDF`, plus embedded transparent wet-ink physician signatures.
+- Each new ledger entry computes:
+  $$\text{payloadHash} = \text{SHA256}(\text{JSON}(\text{payload}))$$
+  $$\text{entryHash}_n = \text{SHA256}(\text{entryHash}_{n-1} \parallel \text{actorUid} \parallel \text{actionType} \parallel \text{entityType} \parallel \text{payloadHash})$$
+- Admins can execute a full chain walk verification from genesis block (`0x000...000`) via `GET /api/admin/audit-ledger/verify`.
 
 ---
 
-## Database Schema (28 PostgreSQL Tables)
+## 🗄️ Database Schema (28 PostgreSQL Tables)
 
-Defined cleanly in `src/db/schema.ts` using Drizzle ORM:
+Modeled in `src/db/schema.ts` with Drizzle ORM:
 
-- **Core Identity & Scheduling**: `users`, `doctors`, `time_slots`, `appointments`, `payments`, `waitlist_logs`, `notifications`, `department_routing_rules`
-- **Clinical Documentation & Safety**: `prescriptions`, `soap_notes`, `second_opinions`, `reviews`, `risk_audit_logs`, `audit_hashes`, `health_passport_tokens`
-- **Longitudinal Telemetry & Multimodal AI**: `biomarker_logs`, `uploaded_reports`, `living_summaries`, `monitoring_alerts`, `vital_streaks`, `vocal_triages`, `scanned_medications`, `derma_scans`, `recovery_checkins`, `circadian_schedules`
-- **Care Coordination & Billing**: `family_links`, `insurance_claims`, `pharmacy_orders`
+| Domain | Tables |
+| :--- | :--- |
+| **👤 Identity & Governance** | `users`, `doctors`, `department_routing_rules`, `risk_audit_logs`, `audit_hashes`, `notifications` |
+| **📅 Scheduling & Billing** | `time_slots`, `appointments`, `payments`, `waitlist_logs`, `health_passport_tokens` |
+| **💊 Clinical Care & AI** | `prescriptions`, `soap_notes`, `second_opinions`, `reviews`, `recovery_checkins`, `circadian_schedules` |
+| **📈 Telemetry & Longitudinal** | `biomarker_logs`, `uploaded_reports`, `living_summaries`, `monitoring_alerts`, `vital_streaks`, `vocal_triages`, `scanned_medications`, `derma_scans` |
+| **👪 Care Coordination** | `family_links`, `insurance_claims`, `pharmacy_orders` |
 
 ---
 
-## Getting Started & Local Development
+## 📡 Real-Time WebSockets & REST API Surface
 
-### Prerequisites
+### Socket.IO Live Events
+- `slot:updated` — Synchronizes open seat counts and waitlist badge states across all connected browsers in real time.
+- `waitlist:promoted` — Broadcasts automatic priority promotions triggered by cancellations or capacity increases.
+- `roster:locked` — Notifies physicians and patients when the T-60 automated roster finalization locks an upcoming clinic session.
+- `failover:alert` — Pushes urgent physician unavailability alerts and one-click re-routing options to affected patients.
+- `security:flagged` — Alerts the Super Admin room (`role:ADMIN`) immediately when the Anomaly Gatekeeper quarantines a high-risk action.
+- `notification:user` — Targeted private user alerts (`user:<uid>`).
 
+### Key REST Endpoints
+- **Auth & Profile:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PATCH /api/profile`
+- **Scheduling & Routing:** `GET /api/doctors`, `POST /api/appointments/book`, `POST /api/appointments/smart-dispatch`, `POST /api/appointments/:id/cancel`, `POST /api/appointments/:id/reroute`
+- **Clinical AI & Vault:** `POST /api/ai/triage`, `POST /api/ai/voice-triage`, `POST /api/ai/medilens`, `POST /api/ai/derma-scan`, `POST /api/ai/soap`, `POST /api/ai/second-opinion`, `POST /api/patient/reports/upload`, `POST /api/patient/biomarkers`, `POST /api/patient/vitals`
+- **Prescriptions & Telemetry PDF:** `POST /api/prescriptions`, `GET /api/prescriptions/:id/pdf-context`, `POST /api/ai/translate-rx`
+- **Dashboards & Governance:** `GET /api/patient/dashboard`, `GET /api/doctor/dashboard`, `GET /api/admin/dashboard`, `POST /api/admin/doctors/:id/approve`, `PATCH /api/admin/routing-rules`, `GET /api/admin/audit-ledger/verify`
+
+---
+
+## 🔐 Security & Authentication Architecture
+
+1. **Dual Auth Verification (`src/middleware/auth.ts`):** Supports **Firebase ID Tokens** (`firebase-admin`) for Google OAuth alongside `bcryptjs`-hashed credentials + **HS256 JWT** (`jsonwebtoken`) for manual portal access.
+2. **Strict Role Isolation:** Super Admin accounts are blocked from OAuth login (`ADMIN` requires dedicated manual credentials), Doctors require `APPROVED` status by an Admin before accessing clinical rosters or prescribing, and Patient testing sandboxes are cleanly isolated from Doctor/Admin production metrics.
+3. **Zero Client Secret Exposure:** All `@google/genai` calls, database pools, and Firebase Admin validations execute exclusively server-side inside `server.ts` and `src/services/`.
+
+---
+
+## 🚀 Local Setup, Build & Verification
+
+### 1. Prerequisites
 - **Node.js 20+** and `npm`
-- **PostgreSQL** database (`DATABASE_URL` or Cloud SQL configuration)
-- **Google Gemini API Key** (`GEMINI_API_KEY`) for LLM & multimodal features
+- **PostgreSQL** (`DATABASE_URL` or Cloud SQL connection)
+- **Google Gemini API Key** (`GEMINI_API_KEY`)
 
-### Setup
+### 2. Installation & Configuration
+```bash
+git clone <your-repo-url>
+cd <repo-folder>
+npm install
+```
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+Create a local `.env` based on `.env.example`:
+```env
+GEMINI_API_KEY="your_gemini_api_key"
+APP_URL="http://localhost:3000"
+DATABASE_URL="postgresql://postgres:password@localhost:5432/careplus"
+```
 
-2. **Configure environment variables** (copy `.env.example` and supply secrets in your local `.env` or secret manager):
-   ```env
-   GEMINI_API_KEY="your_gemini_api_key"
-   APP_URL="http://localhost:3000"
-   DATABASE_URL="postgresql://user:password@localhost:5432/careplus"
-   ```
+### 3. Run Development Server
+Starts the unified Express + Socket.IO backend + Vite frontend on port `3000`:
+```bash
+npm run dev
+```
 
-3. **Run development server** (unified Express API + Socket.IO + Vite HMR on port `3000`):
-   ```bash
-   npm run dev
-   ```
+### 4. Typecheck & Production Build
+```bash
+npm run lint   # Runs tsc --noEmit across client & server
+npm run build  # Builds optimized Vite production bundle
+```
 
-4. **Typecheck & Production Build**:
-   ```bash
-   npm run lint
-   npm run build
-   ```
+### 5. Portal Access Verification Accounts
+- **Admin Command:** Select **Admin** in the **Sign in** modal (`admin@careplus.in` / `admin001`)
+- **Patient Testing Sandbox:** Select **Patient** in the **Sign in** modal (`patient@careplus.in` / `patient123`)
 
 ---
 
-## API & Real-Time Event Surface
-
-- **Authentication & Profiles**: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PATCH /api/profile`
-- **Scheduling & Dispatch**: `GET /api/doctors`, `POST /api/appointments/book`, `POST /api/appointments/smart-dispatch`, `POST /api/appointments/:id/cancel`, `POST /api/appointments/:id/reroute`
-- **Clinical AI & Diagnostics**: `POST /api/ai/triage`, `POST /api/ai/voice-triage`, `POST /api/ai/medilens`, `POST /api/ai/derma-scan`, `POST /api/ai/soap`, `POST /api/ai/second-opinion`, `POST /api/patient/reports/upload`, `POST /api/patient/biomarkers`, `POST /api/patient/vitals`
-- **Prescriptions & PDF Context**: `POST /api/prescriptions`, `GET /api/prescriptions/:id/pdf-context`, `POST /api/ai/translate-rx`
-- **Governance & Ledgers**: `GET /api/admin/dashboard`, `POST /api/admin/doctors/:id/approve`, `PATCH /api/admin/routing-rules`, `GET /api/admin/audit-ledger/verify`
-- **Socket.IO Events**: Real-time emission of slot bookings, waitlist auto-promotions, T-60 roster finalizations, physician failover alerts, and panic lab escalations.
+<div align="center">
+  <sub>Built with TypeScript, React 19, PostgreSQL, Socket.IO, and Google Gemini AI.</sub>
+</div>
